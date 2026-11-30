@@ -9,14 +9,27 @@ Open work in this repository only. Work across repositories, and the order of th
 - `rfr-feedback`, filing on the repository of the plugin concerned.
 - Try it on a throwaway repository, then on one real project at "rules only".
 
-## Step 4: Core, full process
+## Step 4: Core, the process
 
-- `rfr-process`, domain-neutral, from `plugins/process`, `checks/ci/process-*`, and `deliver-on-merge`: process state at session start, the GitHub gate, the delivery run and its stop check, the decisions file, `deliver` and `revise`, and the reusable process workflow. It reads stage definitions from installed domain plugins; `rfr-engineering` is the first to declare them.
-- The decisions of the held 8.0.0 release (archive pull request #272) carry into `rfr-process` 1.0.0.
+On 2026-11-30 the maintainer split what was one plugin into two: `rfr-process`, a lifecycle that does not depend on GitHub, and `rfr-gate`, the GitHub enforcement. The design is in the front door: [The process](https://github.com/RulesForRobots/rules-for-robots/blob/main/docs/the-process.md) for adopters, and the section "The process, decided on 2026-11-30" of its [roadmap](https://github.com/RulesForRobots/rules-for-robots/blob/main/ROADMAP.md) for the hashing rule and the file formats. Build from those.
+
+- `rfr-process`, domain-neutral and host-independent; it works in a plain folder, with or without git.
+  - New: the eight stages and the `process/` folder; `setup`, which starts a project as one file; the hashing code, one implementation that the hook, the guards, the status script, and `rfr-gate` all use; the hook that writes a typed approval to `approvals.jsonl`; `state.json` and the status script that works out approved and current; the straight-through run with its assumptions sections; `questions.md`; the demo report, the release plan, and `deployments.jsonl`.
+  - Carried from `plugins/process`: process state at session start, the delivery run and its stop check, `deliver` and `revise`.
+  - It reads stage definitions from installed domain plugins; `rfr-engineering` is the first to declare them.
+- `rfr-gate`, which depends on `rfr-process`, from the GitHub parts of `plugins/process`, `checks/ci/process-*`, and `deliver-on-merge`: approvals as GitHub reviews, written as `review` lines in the same record; `setup` for the `rfr-agent` App and branch protection; the CI checks; the reusable gate workflow, which adopters call by the plugin's tag.
+- Which archive file goes to which plugin is settled file by file as each is carried over. The division above was made from the names, without reading the archive.
+- The decisions of the held 8.0.0 release (archive pull request #272) carry into `rfr-process` 1.0.0, or `rfr-gate` 1.0.0 where they concern GitHub.
 - The scoped hosting access spec (archive pull request #274) moves here as a spec in `docs/specs/`.
 - `tools/`: the eval harness, session replay, and attention report.
-- From this step on, rfr develops itself through its own full process (decision D7): this repository's specs become approved packets, and the gate applies to them.
-- Try the gate on a throwaway repository first.
+- From this step on, rfr develops itself through its own process with the gate (decision D7): this repository's specs become approved packets, and the gate applies to them.
+- Try, in this order: `rfr-process` in a plain folder and in a git repository with no remote; that the prompt hook sees a plugin command such as `/rfr-process:approve` as typed; whether the sandbox can make the record read-only to the agent's shell while the hook still writes it; then `rfr-gate` on a throwaway repository.
+
+To settle while building:
+
+- Which plugin ships the guards that refuse test, implement, demo, and deploy work from a cell that is not approved and current. The front door says `rfr-core`; a project on "rules only" has no use for them, so `rfr-process` may be the better home.
+- Whether the old decisions file is replaced by `approvals.jsonl` or kept beside it.
+- Whether "packet" in the rebuild plan means what the front door now assumes: the requirements, design, and documentation of one feature.
 
 ## Later
 
