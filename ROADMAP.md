@@ -1,6 +1,6 @@
 # Roadmap
 
-Open work in this repository only. Work across repositories, and the order of the steps, is in the [front door's roadmap](https://github.com/RulesForRobots/rules-for-robots/blob/main/ROADMAP.md). Steps are those of the [rebuild plan](https://github.com/lifelike-and-believable/rules-for-robots/blob/3f422311c6c331689ea69a3d94e41e3dd052cb07/docs/rebuild-plan.md), section 8.
+Open work in this repository only. Work across repositories, and the order of the steps, is in the [front door's roadmap](https://github.com/RulesForRobots/rules-for-robots/blob/main/ROADMAP.md). The decisions behind them (D1 to D8, and those made since) are in the front door's [Decisions](https://github.com/RulesForRobots/rules-for-robots/blob/main/docs/decisions.md).
 
 ## Step 3: Core, rules only
 
@@ -32,6 +32,13 @@ Checked against the rebuild plan and the archive's specs on 2026-11-30:
 - To carry over and rename, not write again: `[assumed]` markers become the assumptions section, `[open]` markers become `questions.md`, `process-packet` becomes what the approval step shows, the batched interview becomes the one batch of questions at the start of a run, and `derived-from` becomes `from` in `state.json`.
 - To rework: the archive keeps `status: approved` and its hashes in each artifact's front matter. Here approval is a line in `approvals.jsonl`, and the artifacts carry no status.
 - The decisions file is the delivery run's log (`docs/decisions/<branch>.md`: steps done, left for later, set aside). It carries over with the delivery run and is kept beside `approvals.jsonl`.
+
+## Standing on its own
+
+Once the archive is retired, a reader finds everything in the new repositories. The front door's roadmap has the rule. For this repository it means:
+
+- Each step above brings what it needs from the archive into this repository: code into a plugin, and the specs it rests on into `docs/specs/`, rewritten short and current. A line here that names an archive path or pull request is work to do, and leaves the roadmap when it is done.
+- No README, spec, or decision record links to the archive. A commit that carries a file over names its source, as provenance.
 
 ## Later
 
