@@ -13,5 +13,5 @@ A case was written for it: session one builds half of a report and hears a decis
 ## Gaps
 
 - No verdict; both cases exist and were never run.
-- Nothing creates the handoff file until `setup` does.
+- `scripts/setup.mjs` creates the handoff file when a project has none, and `test/setup.test.mjs` covers that. A project that has not run `/rfr-core:setup` has no handoff file, and the rule then points at nothing.
 - The eval cases are not yet in this repository. They come into `evals/` with the eval harness at step 4 of the roadmap.

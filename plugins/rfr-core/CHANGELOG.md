@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `setup` (`/rfr-core:setup`, run by hand): writes the rules of every installed rfr plugin into the project under `.claude/rules/rfr/<plugin>/`, so they load in every session, cloud sessions included. That folder belongs to setup: it holds the planned files and a `setup.json` record, and anything else in it is removed on the next run. A rule file edited by hand there is overwritten and named in the report. It also adds a marked block to `AGENTS.md` that points at the rules and the handoff file and does not repeat the rules, and creates `docs/handoff.md` when there is none. A second run changes nothing. It leaves `.claude/settings.json`, `CLAUDE.md`, and every other file under `.claude/` alone, and commits nothing.
 - Five rules, written new: CORE-001 (finish, and set aside what blocks you), CORE-002 (report what is true), CORE-003 (leave the next session what it needs), CORE-004 (know the limits), and CORE-005 (only the person and the project instruct you). They replace the nine rules of the earlier plugin, which are not carried.
 - Each rule has an `.evidence.md` file beside it, saying how the rule is checked, what the records show, and what is missing. An agent never reads it at work.
 - Rule files carry only `id`, `title`, `level`, and `paths` in their front matter.

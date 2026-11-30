@@ -1,7 +1,7 @@
 {
   "name": "rfr-core",
-  "version": "0.3.0",
-  "description": "Guards, setup, and the working-agreement rules for every Rules for Robots project. The guards and rules are in; the rest is being built.",
+  "version": "0.4.0",
+  "description": "Guards, setup, and the working-agreement rules for every Rules for Robots project. The guards, rules, and setup are in; the rest is being built.",
   "author": {
     "name": "Lifelike & Believable Animation Design"
   },

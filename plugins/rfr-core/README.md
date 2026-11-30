@@ -2,7 +2,7 @@
 
 The plugin every Rules for Robots project installs: guards that refuse what must never happen, the `setup` skill that writes the rules of every installed rfr plugin into a project, the working-agreement rules, and the agents and skills every domain uses.
 
-**Status:** the guards and the rules are in. Setup, the skills, and the agents are to come; the [roadmap](../../ROADMAP.md) has the order.
+**Status:** the guards, the rules, and setup are in. The skills and the agents are to come; the [roadmap](../../ROADMAP.md) has the order.
 
 ## Install
 
@@ -38,7 +38,22 @@ Five rules, written for this plugin. They make the "rules only" setup the proces
 
 Each rule has an `.evidence.md` file beside it that says how the rule is checked, what the records show, and what is still missing. An agent never reads it at work. The evidence is thin, and the files say so: the wording is new, and one rule has an eval verdict for an earlier wording. The roadmap has what each rule needs before 1.0.0.
 
-Nothing installs the rules into a project until `setup` exists, so for now they are read from this folder.
+`/rfr-core:setup` installs them into a project; see Setup below.
+
+## Setup
+
+`/rfr-core:setup` is run by hand in a project. It runs one script, which does all the writing, so every run gives the same result and a second run changes nothing. It does six things:
+
+1. Finds the installed plugins whose names start with `rfr-` (from `claude plugin list --json`), and always includes this one. If the list is unavailable, it uses this plugin alone and says so.
+2. Takes each plugin's rule files, leaving out the `.evidence.md` files.
+3. Writes them to `.claude/rules/rfr/<plugin>/` in the project, with a `setup.json` record of each file's hash. That folder belongs to setup: anything else inside it is removed.
+4. Adds a block between `<!-- rfr:start -->` and `<!-- rfr:end -->` to `AGENTS.md`, creating the file if needed, or replaces the block already there. The block points at the rules folder and the handoff file and does not repeat the rules. Text outside the markers is not touched. If the markers are malformed, the file is left as it was and the script exits with an error.
+5. Creates `docs/handoff.md` if there is none. An existing one is never changed.
+6. Prints a report: the plugins and versions, each rule file as added, updated, edited by hand, removed, or unchanged, what happened to `AGENTS.md` and the handoff file, and notes, such as a reminder to name the project's verification command in `AGENTS.md`.
+
+It does not touch `CLAUDE.md`, `.claude/settings.json`, or anything else under `.claude/`, and it commits nothing. `--dry-run` reports what would change and writes nothing. A rule file edited by hand under `.claude/rules/rfr/` is overwritten on the next run, and the report names it; change a rule in its plugin instead.
+
+The rules it writes are committed with the project, so they load in every session, including a cloud session. The guards run only where the plugin is installed.
 
 ## The setting the guards read
 
