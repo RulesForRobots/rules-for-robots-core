@@ -70,7 +70,7 @@ test('guard-commands prints an ask decision only for risky commands', () => {
   assert.equal(decision.hookEventName, 'PreToolUse');
   // Refused, and nobody is asked during the run.
   assert.equal(decision.permissionDecision, 'deny');
-  assert.match(decision.permissionDecisionReason, /WA-003/);
+  assert.match(decision.permissionDecisionReason, /CORE-004/);
   assert.match(decision.permissionDecisionReason, /Claude does not do this here, and nobody will be asked/);
 
   const safe = runHook('guard-commands.mjs', { tool_name: 'Bash', tool_input: { command: 'npm test' } });

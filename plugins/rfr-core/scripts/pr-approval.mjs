@@ -43,5 +43,5 @@ export function toolApprovesPr(toolName, toolInput) {
 
 const NEXT = 'The approver gives this review themselves, in GitHub. Tell them once that the pull request is ready, with the link to its review page, and that they can approve from the Claude Code prompt with `! gh pr review <number> --approve`; then carry on with other work, or end the turn';
 
-export const approveReason = refuseReason({ source: 'rfr-core (github-gate AC-9)', action: 'agents do not approve pull requests: the approver\'s review is the approval, and this session acts with their token', next: NEXT });
-export const unreadReason = refuseReason({ source: 'rfr-core (github-gate AC-9)', action: 'this command sends a pull request review whose event is in a file, so the guard cannot tell whether it approves', next: 'Give a comment or a request for changes with the event in the command (-f event=COMMENT); agents do not approve pull requests' });
+export const approveReason = refuseReason({ source: 'rfr-core (CORE-004)', action: 'agents do not approve pull requests: the approver\'s review is the approval, and this session acts with their token', next: NEXT });
+export const unreadReason = refuseReason({ source: 'rfr-core (CORE-004)', action: 'this command sends a pull request review whose event is in a file, so the guard cannot tell whether it approves', next: 'Give a comment or a request for changes with the event in the command (-f event=COMMENT); agents do not approve pull requests' });

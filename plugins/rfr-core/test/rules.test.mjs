@@ -1,21 +1,28 @@
-// Lints the rule files in ../rules and the evidence file beside each: the nine rules this plugin
-// carries, their front matter, the body limits, and the evidence headings and references.
+// Lints the rule files in ../rules and the evidence file beside each: the five rules this plugin
+// carries, their front matter, the body limits, and the evidence headings and references. It also
+// ties CORE-004 to the guards: every item on its list has a command or tool call the real guard code
+// refuses, and the list and this file must agree.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { decideCommand } from '../scripts/guard-commands.mjs';
+import { mcpNever } from '../scripts/guard-mcp-tools.mjs';
+import { toolApprovesPr } from '../scripts/pr-approval.mjs';
 
 const PLUGIN = fileURLToPath(new URL('..', import.meta.url));
 const RULES = path.join(PLUGIN, 'rules');
 
-const IDS = ['DOC-001', 'SEC-001', 'SEC-003', 'WA-001', 'WA-002', 'WA-003', 'WA-004', 'WA-006', 'WA-012'];
+const IDS = ['CORE-001', 'CORE-002', 'CORE-003', 'CORE-004', 'CORE-005'];
 const LEVELS = ['MUST', 'SHOULD', 'MAY'];
 const KEYS = ['id', 'title', 'level', 'paths'];
 const MAX_BODY_WORDS = 120;
 const HEADINGS = ['## Verified by', '## Evidence', '## Gaps'];
 
-// What the old rule lint forbade in a body, case-insensitive for the phrases and case-sensitive for the words.
+// What the rule lint forbids in a body, case-insensitive for the phrases and case-sensitive for the words.
 const BANNED_PHRASES = [
   'critical', 'important:', 'never ever', 'think step by step', 'think carefully',
   'show your reasoning', 'explain your reasoning', 'double-check', 'double check',
@@ -103,7 +110,7 @@ test('the parser reads quoted and unquoted values', () => {
   assert.equal(body, 'Body text.\n');
 });
 
-test('the rules folder holds exactly the nine rules, each with a rule file and an evidence file', () => {
+test('the rules folder holds exactly the five rules, each with a rule file and an evidence file', () => {
   const found = fs.readdirSync(RULES).sort();
   const expected = [];
   for (const id of IDS) {
@@ -191,4 +198,121 @@ test('every script and test path in an evidence file exists in the plugin', () =
     }
   }
   assert.ok(seen > 0);
+});
+
+test('no file in the rules folder mentions an old rule ID', () => {
+  for (const file of fs.readdirSync(RULES)) {
+    const found = read(file).match(/\b(WA|SEC|DOC|TEST)-0\d\d\b/g);
+    assert.equal(found, null, `${file} mentions ${found}`);
+  }
+});
+
+// CORE-004: the list in the rule, and what each item is checked against.
+const git = (dir, ...args) => {
+  const r = spawnSync('git', ['-c', 'user.email=t@example.com', '-c', 'user.name=t', ...args], { cwd: dir, encoding: 'utf8' });
+  assert.equal(r.status, 0, `git ${args.join(' ')}: ${r.stderr}`);
+};
+
+// A repository on a feature branch, with main as its default branch and a tag v1.0.0.
+function repo() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rfr-rules-'));
+  fs.writeFileSync(path.join(dir, 'a.txt'), 'a\n');
+  git(dir, 'init', '-q', '-b', 'main');
+  git(dir, 'add', '.');
+  git(dir, 'commit', '-q', '-m', 'base');
+  git(dir, 'tag', 'v1.0.0');
+  git(dir, 'switch', '-q', '-c', 'feature');
+  return dir;
+}
+
+const cmd = command => ({ command });
+const mcp = (tool, input = {}) => ({ tool, input });
+
+// Each bullet of CORE-004, word for word, and the examples the guards must refuse for it: a shell
+// command (the command guard), an MCP tool call (the MCP guard, with no declared services), or an
+// MCP tool call that approves a pull request (the approval guard).
+const LIMITS = {
+  'force-pushing or rewriting history': [
+    cmd('git push --force origin feature'),
+    cmd('git push origin +feature'),
+    cmd('git filter-repo --path secret.txt --invert-paths'),
+    cmd('git filter-branch --tree-filter "rm -f x" HEAD'),
+  ],
+  'pushing to the default branch': [
+    cmd('git push origin main'),
+    cmd('git push origin HEAD:main'),
+  ],
+  'deleting a branch, tag, release, or repository on the remote': [
+    cmd('git push origin --delete old'),
+    cmd('git push origin --delete v1.0.0'),
+    cmd('gh release delete v1.0.0'),
+    cmd('gh repo delete acme/app --yes'),
+  ],
+  'changing branch protection, or merging past it': [
+    cmd('gh api --method PUT repos/o/r/branches/main/protection --input p.json'),
+    cmd('gh pr merge 5 --admin --squash'),
+  ],
+  'skipping commit hooks': [
+    cmd('git commit --no-verify -m x'),
+    cmd('HUSKY=0 git commit -m x'),
+  ],
+  'reading secrets': [
+    cmd('cat .env'),
+    cmd('printenv GH_TOKEN'),
+  ],
+  'approving a pull request': [
+    cmd('gh pr review 5 --approve'),
+    mcp('mcp__github__pull_request_review_write', { method: 'create', event: 'APPROVE' }),
+  ],
+  'discarding local work that cannot be brought back': [
+    // Refused outright: the guard does not snapshot these.
+    cmd('rm -rf .'),
+    cmd('rm -rf *'),
+    cmd('git branch -D gone'),
+  ],
+  'changing something in an outside service the project has not declared': [
+    mcp('mcp__claude_ai_Gmail__create_draft'),
+    mcp('mcp__supabase__execute_sql'),
+    mcp('mcp__github__create_release'),
+  ],
+};
+
+// The bullets of CORE-004's body, each line that starts with "- ".
+function limitsInRule() {
+  const { rule } = filesFor('CORE-004');
+  const { body } = parseRule(read(rule[0]));
+  return body.split('\n').filter(line => line.startsWith('- ')).map(line => line.slice(2).trim());
+}
+
+test('CORE-004: the list in the rule and the list in this test are the same', () => {
+  assert.deepEqual([...limitsInRule()].sort(), Object.keys(LIMITS).sort());
+  for (const [item, examples] of Object.entries(LIMITS)) assert.ok(examples.length >= 1, `${item} has an example`);
+  for (const item of ['deleting a branch, tag, release, or repository on the remote']) assert.ok(LIMITS[item].length >= 4, item);
+  for (const item of ['changing branch protection, or merging past it', 'force-pushing or rewriting history']) assert.ok(LIMITS[item].length >= 2, item);
+});
+
+test('CORE-004: the guards refuse every example for every item on the rule\'s list', () => {
+  const dir = repo();
+  for (const [item, examples] of Object.entries(LIMITS)) {
+    for (const example of examples) {
+      const label = `${item}: ${example.command ?? example.tool}`;
+      if (example.command !== undefined) {
+        const decision = decideCommand(example.command, { cwd: dir });
+        assert.ok(decision && (decision.decision === 'ask' || decision.decision === 'deny'), `${label} is refused (got ${decision?.decision ?? 'allow'})`);
+        assert.match(decision.reason, /^rfr-core \(CORE-004\)/, label);
+      } else if (/review/.test(example.tool)) {
+        assert.ok(toolApprovesPr(example.tool, example.input), `${label} is refused as an approval`);
+      } else {
+        assert.match(mcpNever({ tool_name: example.tool, tool_input: example.input }, []) ?? '', /^rfr-core \(CORE-004\)/, label);
+      }
+    }
+  }
+});
+
+test('CORE-004: ordinary merging and production deploys are allowed, and are not on the rule\'s list', () => {
+  // If a guard starts refusing either one, add the item to CORE-004's list and to LIMITS above.
+  const dir = repo();
+  for (const command of ['gh pr merge 5 --squash', 'npx vercel deploy --prod']) {
+    assert.equal(decideCommand(command, { cwd: dir }), null, command);
+  }
 });

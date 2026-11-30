@@ -31,7 +31,7 @@ test('github-gate#AC-9: a shell command that approves a pull request is refused,
   ]) {
     const result = decideCommand(command, { settings });
     assert.equal(result?.decision, 'deny', command);
-    assert.match(result.reason, /^rfr-core \(github-gate AC-9\): agents do not approve pull requests/, command);
+    assert.match(result.reason, /^rfr-core \(CORE-004\): agents do not approve pull requests/, command);
     assert.match(result.reason, /! gh pr review <number> --approve/, command);
   }
 });

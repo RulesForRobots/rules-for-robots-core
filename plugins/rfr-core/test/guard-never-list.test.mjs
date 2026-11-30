@@ -67,7 +67,7 @@ test('github-gate#AC-9: bypassing or changing branch protection is refused; an o
 
 test('unattended#AC-2: MCP tools that change another service, and GitHub tools that delete, change settings or access, or publish, are refused', () => {
   for (const tool of ['mcp__github__delete_file', 'mcp__github__delete_branch', 'mcp__github__create_release', 'mcp__github__update_repository_settings', 'mcp__github__update_branch_protection', 'mcp__github__create_or_update_secret', 'mcp__github__add_collaborator', 'mcp__github__create_repository', 'mcp__claude_ai_Gmail__create_draft', 'mcp__supabase__execute_sql', 'mcp__netlify__deploy_site']) {
-    assert.match(mcpNever({ tool_name: tool }) ?? '', /^rfr-core \(never list\)/, tool);
+    assert.match(mcpNever({ tool_name: tool }) ?? '', /^rfr-core \(CORE-004\)/, tool);
   }
   for (const tool of ['mcp__github__create_pull_request', 'mcp__github__push_files', 'mcp__github__add_issue_comment', 'mcp__plugin_github_github__create_branch', 'mcp__github__list_releases', 'mcp__github__get_tag', 'mcp__Vercel__create_deployment', 'mcp__supabase__list_tables', 'Bash', 'Read']) {
     assert.equal(mcpNever({ tool_name: tool }), null, tool);

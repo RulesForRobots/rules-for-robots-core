@@ -66,7 +66,7 @@ export function mcpNever(input, services) {
   const instead = declared.includes(serviceName(server))
     ? 'say in your report what you would have done there'
     : `say in your report what you would have done there; if the project should make things in this service, propose it: add "${name}" to "services" in .claude/rfr.json in a pull request that says what it is for, and it counts once that has merged`;
-  return askReason({ source: 'rfr-core (never list)', action: `${action.replace(/_/g, ' ')} through ${name.replace(/_/g, ' ')}`, why: 'it changes something outside the project, in another service', instead });
+  return askReason({ source: 'rfr-core (CORE-004)', action: `${action.replace(/_/g, ' ')} through ${name.replace(/_/g, ' ')}`, why: 'it changes something outside the project, in another service', instead });
 }
 
 async function main() {

@@ -25,10 +25,10 @@ test('substitutions inside single quotes or a quoted heredoc are text, and are n
 // heredoc bodies do not reach the walker. That is a known gap.
 test('substitutions the shell runs are still checked, in double quotes or bare', () => {
   for (const [command, want] of [
-    [`echo "${tick}export${tick}"`, 'SEC-001'],
-    [`echo $(export)`, 'SEC-001'],
-    [`echo ${tick}printenv${tick}`, 'SEC-001'],
-    [`bash -c 'export'`, 'SEC-001'],
+    [`echo "${tick}export${tick}"`, 'CORE-004'],
+    [`echo $(export)`, 'CORE-004'],
+    [`echo ${tick}printenv${tick}`, 'CORE-004'],
+    [`bash -c 'export'`, 'CORE-004'],
   ]) assert.equal(rule(command), want, command);
 });
 

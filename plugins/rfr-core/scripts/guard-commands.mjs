@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // PreToolUse (Bash, PowerShell): refuse destructive git and file commands and the never list (rule
-// WA-003); "ask" is a refusal the agent acts on, with no prompt. Database and Vercel CLI commands, and
+// CORE-004); "ask" is a refusal the agent acts on, with no prompt. Database and Vercel CLI commands, and
 // the Unreal editor's -ExecCmds, are not checked here; they are left to the domain plugins' guards.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -19,14 +19,14 @@ import { approveReason, commandApprovesPr, unreadReason } from './pr-approval.mj
 // if the person says no.
 const LOCAL_LOSS = 'the uncommitted work it removes is in no commit, so git cannot bring it back';
 const CHECKS = [
-  [/\bgit\s+reset\b[^;&|]*--hard/, 'git reset --hard discards uncommitted work', 'discard', 'WA-003', LOCAL_LOSS, 'commit or stash the changes first (git stash push -u), then run it'],
-  [/\bgit\s+clean\b[^;&|]*\s-[a-zA-Z]*f/, 'git clean -f deletes untracked files', 'discard', 'WA-003', 'untracked files are in no commit, so git cannot bring them back', 'list them with git clean -n and delete only the files you made, or move them aside'],
-  [/\bgit\s+push\b[^;&|]*(\s--force\b|\s--force-with-lease\b|\s-[a-zA-Z]*f\b|\s\+\S)/, 'force-push rewrites remote history', null, 'WA-003', 'it replaces history on the remote that others may already have pulled', 'push to a new branch, or bring the remote changes in and push normally'],
-  [/\bgit(\.exe)?\b[^;&|\n]*\sbranch\b[^;&|\n]*(\s-[a-zA-Z]*D|\s-[a-zA-Z]*(d[a-zA-Z]*f|f[a-zA-Z]*d)\b|\s--del[a-z]*\b[^;&|\n]*\s(-f\b|--fo[a-z]*\b)|\s(-f\b|--fo[a-z]*\b)[^;&|\n]*\s--del[a-z]*\b|\s-d\b[^;&|\n]*\s(-f\b|--fo[a-z]*\b)|\s(-f\b|--fo[a-z]*\b)[^;&|\n]*\s-d\b)/, 'force-deleting a branch', 'branch', 'WA-003', 'commits only on that branch then survive only in the reflog', 'use git branch -d, which refuses to delete unmerged work'],
-  [/\bgit\s+stash\s+(drop|clear)\b/, 'dropping stashed work', 'stash', 'WA-003', 'a dropped stash is hard to find again', 'apply the stash, or leave it in place'],
-  [/\bgit\s+(filter-branch|filter-repo)\b/, 'rewriting repository history', null, 'WA-003', 'it rewrites every commit, and pushing the result replaces shared history', 'stop and report what you want removed from history'],
-  [/\bgit\b[^;&|]*\s--no-verify\b/, 'skipping commit or push hooks (--no-verify)', null, 'WA-003', 'it skips the checks the project set for every commit and push', 'run the hooks and fix what they report'],
-  [/\bgit\s+config\b(?![^;&|\n]*\s(--get\S*|--list|-l)\b)[^;&|\n]*\s--(global|system)\b/, 'changing machine-wide git configuration', null, 'WA-003', 'it changes git for every repository on this machine, outside the project', 'pass the setting for one command with git -c instead'],
+  [/\bgit\s+reset\b[^;&|]*--hard/, 'git reset --hard discards uncommitted work', 'discard', 'CORE-004', LOCAL_LOSS, 'commit or stash the changes first (git stash push -u), then run it'],
+  [/\bgit\s+clean\b[^;&|]*\s-[a-zA-Z]*f/, 'git clean -f deletes untracked files', 'discard', 'CORE-004', 'untracked files are in no commit, so git cannot bring them back', 'list them with git clean -n and delete only the files you made, or move them aside'],
+  [/\bgit\s+push\b[^;&|]*(\s--force\b|\s--force-with-lease\b|\s-[a-zA-Z]*f\b|\s\+\S)/, 'force-push rewrites remote history', null, 'CORE-004', 'it replaces history on the remote that others may already have pulled', 'push to a new branch, or bring the remote changes in and push normally'],
+  [/\bgit(\.exe)?\b[^;&|\n]*\sbranch\b[^;&|\n]*(\s-[a-zA-Z]*D|\s-[a-zA-Z]*(d[a-zA-Z]*f|f[a-zA-Z]*d)\b|\s--del[a-z]*\b[^;&|\n]*\s(-f\b|--fo[a-z]*\b)|\s(-f\b|--fo[a-z]*\b)[^;&|\n]*\s--del[a-z]*\b|\s-d\b[^;&|\n]*\s(-f\b|--fo[a-z]*\b)|\s(-f\b|--fo[a-z]*\b)[^;&|\n]*\s-d\b)/, 'force-deleting a branch', 'branch', 'CORE-004', 'commits only on that branch then survive only in the reflog', 'use git branch -d, which refuses to delete unmerged work'],
+  [/\bgit\s+stash\s+(drop|clear)\b/, 'dropping stashed work', 'stash', 'CORE-004', 'a dropped stash is hard to find again', 'apply the stash, or leave it in place'],
+  [/\bgit\s+(filter-branch|filter-repo)\b/, 'rewriting repository history', null, 'CORE-004', 'it rewrites every commit, and pushing the result replaces shared history', 'stop and report what you want removed from history'],
+  [/\bgit\b[^;&|]*\s--no-verify\b/, 'skipping commit or push hooks (--no-verify)', null, 'CORE-004', 'it skips the checks the project set for every commit and push', 'run the hooks and fix what they report'],
+  [/\bgit\s+config\b(?![^;&|\n]*\s(--get\S*|--list|-l)\b)[^;&|\n]*\s--(global|system)\b/, 'changing machine-wide git configuration', null, 'CORE-004', 'it changes git for every repository on this machine, outside the project', 'pass the setting for one command with git -c instead'],
 ];
 
 // rm with both recursive and force flags, in any order or form (-rf, -r -f, --recursive --force).
@@ -113,7 +113,7 @@ export function decideCommand(command, { cwd, snapshot = takeSnapshots } = {}) {
   }
   if (hints.length) notes.push(`the files this command deletes are committed with no changes, so git can restore them: ${hints.join('; ')}`);
   if (restores.length) notes.push(`the deleted branch's commits stay in the repository; to bring it back: ${restores.join('; ')}`);
-  const noted = notes.length ? `rfr-core (WA-003): ${notes.join('. ')}.` : null;
+  const noted = notes.length ? `rfr-core (CORE-004): ${notes.join('. ')}.` : null;
   if (noted) return { decision: 'inform', reason: noted, snapshots };
   return null;
 }
@@ -151,7 +151,7 @@ function discardRisk(entries, snaps) {
       if (target && target !== 'HEAD' && !inAgentWorktree(where)) {
         // The snapshot's parent is the commit HEAD points at now, so it keeps both the commits the
         // reset leaves behind and the uncommitted work.
-        snaps.push({ kind: 'tree', dir: where, path: '.', moves: true, risk: { rule: 'WA-003', action: 'git reset --hard to another commit can drop commits as well as uncommitted work', why: 'the commits it leaves behind survive only in the reflog, and uncommitted work is lost', instead: 'commit or stash first; to undo commits on a shared branch, use git revert' } });
+        snaps.push({ kind: 'tree', dir: where, path: '.', moves: true, risk: { rule: 'CORE-004', action: 'git reset --hard to another commit can drop commits as well as uncommitted work', why: 'the commits it leaves behind survive only in the reflog, and uncommitted work is lost', instead: 'commit or stash first; to undo commits on a shared branch, use git revert' } });
         continue;
       }
       kind = 'index';
@@ -170,8 +170,8 @@ function discardRisk(entries, snaps) {
       // Something would be lost: a snapshot first makes it undoable. Ignored
       // files that git clean -x or -X deletes are build output, as for rm -rf, and are not kept.
       const risk = kind.startsWith('untracked') || kind === 'ignored'
-        ? { rule: 'WA-003', action: 'git clean -f deletes untracked files', why: 'untracked files are in no commit, so git cannot bring them back', instead: 'list them with git clean -n and delete only the files you made, or move them aside' }
-        : { rule: 'WA-003', action: 'discarding all working-tree changes', why: 'the uncommitted work it removes is in no commit, so git cannot bring it back', instead: 'commit or stash the changes first (git stash push -u), then run it' };
+        ? { rule: 'CORE-004', action: 'git clean -f deletes untracked files', why: 'untracked files are in no commit, so git cannot bring them back', instead: 'list them with git clean -n and delete only the files you made, or move them aside' }
+        : { rule: 'CORE-004', action: 'discarding all working-tree changes', why: 'the uncommitted work it removes is in no commit, so git cannot bring it back', instead: 'commit or stash the changes first (git stash push -u), then run it' };
       snaps.push({ kind: 'tree', dir: where, path: '.', risk });
     }
   }
@@ -239,7 +239,7 @@ function expand(word, vars) {
 // rm -rf whose every target is untracked and either ignored by git (build output such as dist/) or
 // not there at all loses nothing a commit or the project's sources hold, and neither does one inside
 // the temp directory. Anything tracked, outside the repository and temp, a glob, or a root-like path asks.
-const RM = { rule: 'WA-003', action: 'recursive forced delete (rm -rf)', why: 'it deletes files that no commit holds, or that the guard cannot identify, so git cannot bring them back', instead: 'delete specific paths inside the repository, or move the files aside instead of deleting them' };
+const RM = { rule: 'CORE-004', action: 'recursive forced delete (rm -rf)', why: 'it deletes files that no commit holds, or that the guard cannot identify, so git cannot bring them back', instead: 'delete specific paths inside the repository, or move the files aside instead of deleting them' };
 const RM_CHANGED = { ...RM, why: 'some of these files have uncommitted changes or are untracked, so git cannot bring them back', instead: 'commit or stash the changes first (git stash push -u), then delete' };
 
 function rmRisk(entries, hints = [], snaps = []) {
@@ -324,7 +324,7 @@ function rmRisk(entries, hints = [], snaps = []) {
   return null;
 }
 
-const STASH_RISK = { rule: 'WA-003', action: 'dropping stashed work', why: 'a dropped stash is hard to find again', instead: 'apply the stash, or leave it in place' };
+const STASH_RISK = { rule: 'CORE-004', action: 'dropping stashed work', why: 'a dropped stash is hard to find again', instead: 'apply the stash, or leave it in place' };
 
 // git stash drop and git stash clear: the stash commits they would drop, kept by a snapshot first.
 function stashSnaps(entries, snaps) {
@@ -353,7 +353,7 @@ function stashSnaps(entries, snaps) {
 // git branch -D (or -d --force): a local branch's commits stay in the repository after the delete,
 // so the command that recreates the branch at its last commit is a way back (a local delete is not
 // on the never list). A branch the guard cannot resolve is refused as before.
-const BRANCH_DELETE = { rule: 'WA-003', action: 'force-deleting a branch', why: 'the guard could not find the commit it points at, so nothing records how to bring it back', instead: 'use git branch -d, which refuses to delete unmerged work' };
+const BRANCH_DELETE = { rule: 'CORE-004', action: 'force-deleting a branch', why: 'the guard could not find the commit it points at, so nothing records how to bring it back', instead: 'use git branch -d, which refuses to delete unmerged work' };
 // The allowance applies only to the plain form, as the one command on the line: `git branch -D <names>`
 // or `git branch -d -f <names>`, with no wrapper, no global options (-C, --git-dir, -c), and nothing
 // before it that could move the branch. Any other form is left to the refusal in CHECKS, which also
@@ -386,7 +386,7 @@ function findOtherRisk(command, cwd, hints = [], snaps = [], restores = []) {
     discardRisk(entries, snaps);
     const stash = stashSnaps(entries, snaps);
     if (stash) return stash;
-  } else if (discardsWorkingTree(command)) return { rule: 'WA-003', action: 'discarding all working-tree changes', why: 'the uncommitted work it removes is in no commit, so git cannot bring it back', instead: 'commit or stash the changes first (git stash push -u), then run it' };
+  } else if (discardsWorkingTree(command)) return { rule: 'CORE-004', action: 'discarding all working-tree changes', why: 'the uncommitted work it removes is in no commit, so git cannot bring it back', instead: 'commit or stash the changes first (git stash push -u), then run it' };
   const rm = entries ? rmRisk(entries, hints, snaps) : (isForcedRecursiveRm(command) ? RM : null);
   if (rm) return rm;
   if (isForcedRecursiveRemoveItem(command)) return { ...RM, action: 'recursive forced delete (Remove-Item -Recurse -Force)' };
@@ -438,13 +438,13 @@ export function takeSnapshots(snaps, command, { now = new Date(), deadline = Dat
   return { lines: [...new Set(lines)], refs };
 }
 
-const PUSH_DEFAULT = { rule: 'WA-003', action: 'pushing to the default branch', why: 'it changes the shared branch directly, without a pull request or its checks', instead: 'push a branch and open a pull request' };
-const REMOTE_DELETE = { rule: 'WA-003', action: 'deleting a branch, tag, release, or repository on the remote', why: 'it removes shared work from the remote, outside the project folder', instead: 'leave it in place and report what you would delete' };
+const PUSH_DEFAULT = { rule: 'CORE-004', action: 'pushing to the default branch', why: 'it changes the shared branch directly, without a pull request or its checks', instead: 'push a branch and open a pull request' };
+const REMOTE_DELETE = { rule: 'CORE-004', action: 'deleting a branch, tag, release, or repository on the remote', why: 'it removes shared work from the remote, outside the project folder', instead: 'leave it in place and report what you would delete' };
 
-const REMOTE_REWRITE = { rule: 'WA-003', action: 'moving a branch or tag on the remote through the API', why: 'it can rewrite shared history on the remote, as a force-push does', instead: 'push a branch and open a pull request' };
-const SKIP_HOOKS = { rule: 'WA-003', action: 'skipping the project\'s commit or push hooks (git commit -n, core.hooksPath, HUSKY=0, SKIP=)', why: 'it skips the checks the project set for every commit and push', instead: 'run the hooks and fix what they report' };
-const READ_SECRET = { rule: 'SEC-001', action: 'reading secret values into the session (a .env or key file, or the environment)', why: 'a secret read into the session cannot be unread, and it can reach logs, transcripts, and pull requests', instead: 'refer to the variable by name, or read the .env.example file that lists the names' };
-const BYPASS_GATE = { rule: 'WA-003', action: 'bypassing or changing branch protection (gh pr merge --admin, or a change to protection or rulesets)', why: 'branch protection is how the approver\'s review gates a merge, and changing it reaches outside the project', instead: 'leave the pull request for its checks and the approver\'s review, and report what you would change' };
+const REMOTE_REWRITE = { rule: 'CORE-004', action: 'moving a branch or tag on the remote through the API', why: 'it can rewrite shared history on the remote, as a force-push does', instead: 'push a branch and open a pull request' };
+const SKIP_HOOKS = { rule: 'CORE-004', action: 'skipping the project\'s commit or push hooks (git commit -n, core.hooksPath, HUSKY=0, SKIP=)', why: 'it skips the checks the project set for every commit and push', instead: 'run the hooks and fix what they report' };
+const READ_SECRET = { rule: 'CORE-004', action: 'reading secret values into the session (a .env or key file, or the environment)', why: 'a secret read into the session cannot be unread, and it can reach logs, transcripts, and pull requests', instead: 'refer to the variable by name, or read the .env.example file that lists the names' };
+const BYPASS_GATE = { rule: 'CORE-004', action: 'bypassing or changing branch protection (gh pr merge --admin, or a change to protection or rulesets)', why: 'branch protection is how the approver\'s review gates a merge, and changing it reaches outside the project', instead: 'leave the pull request for its checks and the approver\'s review, and report what you would change' };
 
 // A gh api call that changes branch protection or rulesets: a method other than GET on a
 // .../branches/<b>/protection... or .../rulesets... path.

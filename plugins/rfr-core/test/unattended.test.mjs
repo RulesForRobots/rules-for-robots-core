@@ -52,7 +52,7 @@ test('unattended#AC-2: a never-list action is refused with what to do instead, a
   const first = hook(GUARD_COMMANDS, input);
   assert.equal(first.permissionDecision, 'deny');
   assert.match(first.permissionDecisionReason, /push to a new branch/);
-  assert.match(first.permissionDecisionReason, /set that part aside, record what it needs and why in the pull request's ## Decisions section, and carry on/);
+  assert.match(first.permissionDecisionReason, /set that part aside, say in your report what it needs and why, and carry on/);
   fs.appendFileSync(file, `${JSON.stringify({ type: 'user', origin: { kind: 'human' }, timestamp: '2026-11-12T04:00:00Z', message: { content: 'yes, go ahead' } })}\n`);
   assert.equal(hook(GUARD_COMMANDS, input).permissionDecision, 'deny');
 });

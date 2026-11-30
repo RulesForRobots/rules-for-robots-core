@@ -49,7 +49,7 @@ test('guard-tiers#AC-11: each destructive local command takes a snapshot, is all
     const before = state(dir);
     const decision = decideCommand(command, { cwd: dir });
     assert.equal(decision?.decision, 'inform', command);
-    assert.match(decision.reason, /^rfr-core \(WA-003\): the guard took a snapshot/, command);
+    assert.match(decision.reason, /^rfr-core \(CORE-004\): the guard took a snapshot/, command);
     assert.equal(decision.snapshots.length, 1, command);
     assert.match(decision.snapshots[0], /^refs\/rfr\/snapshots\/\d{8}T\d{6}Z-[0-9a-f]+$/);
     // Taking the snapshot touched neither the working tree nor the index.

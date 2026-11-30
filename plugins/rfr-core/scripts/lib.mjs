@@ -56,7 +56,7 @@ export function deny(reason) {
 
 // The reason for refusing an action on the never list: nobody is asked, during the run or in chat.
 // The agent does it another way, or sets that part aside for the person to decide at review.
-export const neverReason = reason => `${reason} Claude does not do this here, and nobody will be asked during the run. Do it another way, or, if the task cannot be done without it, set that part aside, record what it needs and why in the pull request's ## Decisions section, and carry on with the rest; the person decides it at review.`;
+export const neverReason = reason => `${reason} Claude does not do this here, and nobody will be asked during the run. Do it another way, or, if the task cannot be done without it, set that part aside, say in your report what it needs and why, and carry on with the rest; the person decides it at review.`;
 
 // An action the guards would once have asked about. The run may be unattended, so it is refused with
 // a reason the agent acts on, never a permission prompt, and nothing said in chat unlocks it.
