@@ -6,7 +6,7 @@ Open work in this repository only. Work across repositories, and the order of th
 
 `rfr-core`, built in this order. A survey of `plugins/core` in the archive on 2026-11-30 corrected three things the first plan assumed, and they are written into the items below.
 
-1. The guards, from `plugins/core/scripts` and the guard tests in the archive's `test/`: the command guard (destructive git and delete commands with a snapshot first, and the never list: pushing to the default branch, deleting on the remote, skipping commit hooks, reading secrets, approving a pull request) and the guard on outside services through MCP tools. `add_repo` is allowed for any access; it changes the session, not an outside service.
+1. The guards are in, at 0.2.0. Left to do on them: `services` is read from where the branch left the default branch, so in a plain folder with no git no declared service counts, and a project without git needs an answer; and a guard that fails to start lets the call through, which is how Claude Code treats a hook that errors, so decide whether a start-up failure should refuse.
 2. The rules, each with its evidence beside it: WA-001, WA-002, WA-003, WA-004, WA-006, WA-012, SEC-001, SEC-003, and DOC-001. WA-005 is left out (decided 2026-11-30): the archive had already moved it into the reviewers' checklists, and it has no evidence. Of the nine, only WA-002 has an eval verdict; WA-001, WA-003, and SEC-001 rest on a hook or a CI check; SEC-003's evidence is thin and needs a case before 1.0.0.
 3. `setup`, written new. The archive's `install-rules` copies rule files and writes no marked block; the block in `AGENTS.md`, and reading the rules of every installed rfr plugin, do not exist there.
 4. `decisions` and `write-adr`; the `check-runner` and `citation-checker` agents. The decisions queue files GitHub issues, so say what it does in a project with no GitHub before carrying it.
@@ -15,7 +15,7 @@ Open work in this repository only. Work across repositories, and the order of th
 
 Not in `rfr-core`:
 
-- A guard on shell writes to protected files (decided 2026-11-30). In the archive the only protected files were existing tests, which is Engineering's rule; the approval record is `rfr-process`'s. A rules-only project has nothing for it to protect. Core owns the write-detection code (`shell-writes.mjs` in the archive) as shared code, bundled into those two plugins by a build step when the first of them needs it.
+- A guard on shell writes to protected files (decided 2026-11-30). In the archive the only protected files were existing tests, which is Engineering's rule; the approval record is `rfr-process`'s. A rules-only project has nothing for it to protect. Core owns the write-detection code (`shell-writes.mjs` in the archive) as shared code, bundled into those two plugins by a build step when the first of them needs it. Only its command parser came across with the guards, as `scripts/shell-parse.mjs`.
 - The test-edit guard, the owned-paths guard, and format-on-edit. The first goes to Engineering; the other two were deferred in the archive and are not carried.
 
 ## Step 4: Core, the process
