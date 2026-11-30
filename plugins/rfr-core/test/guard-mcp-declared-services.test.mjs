@@ -39,7 +39,7 @@ test('unattended#AC-10: a service that is not declared is refused as before, and
   assert.equal(decide('mcp__claude_ai_Gmail__create_draft', declared), 'refuse');
   assert.equal(decide('mcp__Spotify__generate_playlist', declared), 'refuse');
   const reason = mcpNever({ tool_name: 'mcp__Higgsfield__generate_image' }, []);
-  assert.match(reason, /^rfr-core \(never list\)/);
+  assert.match(reason, /^rfr-core \(CORE-004\)/);
   assert.match(reason, /add "Higgsfield" to "services" in \.claude\/rfr\.json in a pull request/);
   // A held action on a declared service is not something to propose.
   assert.doesNotMatch(mcpNever({ tool_name: 'mcp__Higgsfield__delete_folder' }, declared), /pull request/);

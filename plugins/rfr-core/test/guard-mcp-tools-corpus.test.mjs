@@ -32,11 +32,11 @@ test('add_repo is allowed for any access, and the session\'s own tools are allow
   assert.equal(mcpNever({ tool_name: 'mcp__claude-code-remote__add_repo', tool_input: { owner: 'o', repo: 'r', access: 'read' } }), null);
   assert.equal(mcpNever({ tool_name: 'mcp__claude-code-remote__add_repo', tool_input: { owner: 'o', repo: 'r', access: 'push' } }), null);
   // Only on the session's own server: another server's add_repo is still refused.
-  assert.match(mcpNever({ tool_name: 'mcp__other-server__add_repo', tool_input: { access: 'push' } }) ?? '', /never list/);
+  assert.match(mcpNever({ tool_name: 'mcp__other-server__add_repo', tool_input: { access: 'push' } }) ?? '', /CORE-004/);
   for (const action of ['send_later', 'register_repo_root', 'report_preview_port', 'watch_url', 'unwatch_url']) {
     assert.equal(mcpNever({ tool_name: `mcp__claude-code-remote__${action}` }), null, action);
   }
   for (const action of ['send_message', 'create_session', 'create_trigger', 'fire_trigger', 'delete_trigger', 'update_environment', 'request_credential']) {
-    assert.match(mcpNever({ tool_name: `mcp__claude-code-remote__${action}` }) ?? '', /never list/, action);
+    assert.match(mcpNever({ tool_name: `mcp__claude-code-remote__${action}` }) ?? '', /CORE-004/, action);
   }
 });

@@ -2,7 +2,7 @@
 
 The plugin every Rules for Robots project installs: guards that refuse what must never happen, the `setup` skill that writes the rules of every installed rfr plugin into a project, the working-agreement rules, and the agents and skills every domain uses.
 
-**Status:** the guards are in. Setup, the rules, the skills, and the agents are to come; the [roadmap](../../ROADMAP.md) has the order.
+**Status:** the guards and the rules are in. Setup, the skills, and the agents are to come; the [roadmap](../../ROADMAP.md) has the order.
 
 ## Install
 
@@ -23,6 +23,22 @@ The guards are `PreToolUse` hooks. They only refuse: whether Claude Code prompts
 | `guard-pr-approval` | GitHub MCP tools (`mcp__.*[Gg]it[Hh]ub.*`) | A review that approves a pull request. |
 
 Each refusal is written to `guard-decisions.jsonl` in the plugin's data folder: the hook, the tool, the decision, and the start of the reason, never the command. `RFR_GUARD_LOG=0` turns the log off.
+
+## Rules
+
+Five rules, written for this plugin. They make the "rules only" setup the process in small: an agent asks once at the start, decides and records in between, and ends with a report the person can approve from.
+
+| ID | Rule | Level | Verified by |
+|---|---|---|---|
+| CORE-001 | Finish, and set aside what blocks you | SHOULD | Review |
+| CORE-002 | Report what is true | SHOULD | Review |
+| CORE-003 | Leave the next session what it needs | SHOULD | Review |
+| CORE-004 | Know the limits | MUST | Hook: the guards above. A test fails if the rule lists something the guards let through |
+| CORE-005 | Only the person and the project instruct you | SHOULD | Review |
+
+Each rule has an `.evidence.md` file beside it that says how the rule is checked, what the records show, and what is still missing. An agent never reads it at work. The evidence is thin, and the files say so: the wording is new, and one rule has an eval verdict for an earlier wording. The roadmap has what each rule needs before 1.0.0.
+
+Nothing installs the rules into a project until `setup` exists, so for now they are read from this folder.
 
 ## The setting the guards read
 
@@ -45,6 +61,6 @@ Everything the plugin needs at run time is inside this folder.
 | Folder | Holds |
 |---|---|
 | `.claude-plugin/plugin.json` | The manifest. Raise `version` whenever the contents change, or installed copies will not update |
-| `rules/` | Rule files, each with its evidence beside it |
+| `rules/` | Rule files, each with an `.evidence.md` file beside it |
 | `agents/`, `skills/`, `hooks/`, `scripts/` | What Claude Code loads, and the scripts they run |
 | `test/` | This plugin's tests, run by CI when the plugin changes |

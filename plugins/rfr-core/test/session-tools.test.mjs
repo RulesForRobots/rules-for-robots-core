@@ -14,6 +14,6 @@ test('unattended#AC-9 subscribing to and unsubscribing from a pull request is no
 
 test('unattended#AC-9 the session tools that act for the person are still refused', () => {
   for (const tool of ['mcp__claude-code-remote__create_session', 'mcp__claude-code-remote__create_trigger', 'mcp__claude-code-remote__update_environment', 'mcp__other-server__subscribe_pr_activity']) {
-    assert.match(decide(tool) ?? '', /^rfr-core \(never list\)/, tool);
+    assert.match(decide(tool) ?? '', /^rfr-core \(CORE-004\)/, tool);
   }
 });
