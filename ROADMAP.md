@@ -1,6 +1,6 @@
 # Roadmap
 
-Open work in this repository only. Work across repositories, and the order of the steps, is in the [front door's roadmap](https://github.com/RulesForRobots/rules-for-robots/blob/main/ROADMAP.md). Steps are those of the [rebuild plan](https://github.com/lifelike-and-believable/rules-for-robots/blob/main/docs/rebuild-plan.md), section 8.
+Open work in this repository only. Work across repositories, and the order of the steps, is in the [front door's roadmap](https://github.com/RulesForRobots/rules-for-robots/blob/main/ROADMAP.md). The decisions behind them (D1 to D8, and those made since) are in the front door's [Decisions](https://github.com/RulesForRobots/rules-for-robots/blob/main/docs/decisions.md).
 
 ## Step 3: Core, rules only
 
@@ -25,10 +25,20 @@ On 2026-11-30 the maintainer split what was one plugin into two: `rfr-process`, 
 - From this step on, rfr develops itself through its own process with the gate (decision D7): this repository's specs become approved packets, and the gate applies to them.
 - Try, in this order: `rfr-process` in a plain folder and in a git repository with no remote; that the prompt hook sees a plugin command such as `/rfr-process:approve` as typed; whether the sandbox can make the record read-only to the agent's shell while the hook still writes it; then `rfr-gate` on a throwaway repository.
 
-To settle while building:
+Checked against the rebuild plan and the archive's specs on 2026-11-30:
 
-- Whether the old decisions file is replaced by `approvals.jsonl` or kept beside it.
-- Whether "packet" in the rebuild plan means what the front door now assumes: the requirements, design, and documentation of one feature.
+- A packet is the cells one approval line covers for one feature, in whichever rows it touches. The archive's feature packet (story, design, user documentation) is that, by feature.
+- The eight stages are fixed in `rfr-process`; a domain plugin may divide one into parts, and does not declare stages of its own. The stage definitions `rfr-process` reads from a domain plugin say how that domain divides and fills the eight.
+- To carry over and rename, not write again: `[assumed]` markers become the assumptions section, `[open]` markers become `questions.md`, `process-packet` becomes what the approval step shows, the batched interview becomes the one batch of questions at the start of a run, and `derived-from` becomes `from` in `state.json`.
+- To rework: the archive keeps `status: approved` and its hashes in each artifact's front matter. Here approval is a line in `approvals.jsonl`, and the artifacts carry no status.
+- The decisions file is the delivery run's log (`docs/decisions/<branch>.md`: steps done, left for later, set aside). It carries over with the delivery run and is kept beside `approvals.jsonl`.
+
+## Standing on its own
+
+Once the archive is retired, a reader finds everything in the new repositories. The front door's roadmap has the rule. For this repository it means:
+
+- Each step above brings what it needs from the archive into this repository: code into a plugin, and the specs it rests on into `docs/specs/`, rewritten short and current. A line here that names an archive path or pull request is work to do, and leaves the roadmap when it is done.
+- No README, spec, or decision record links to the archive. A commit that carries a file over names its source, as provenance.
 
 ## Later
 

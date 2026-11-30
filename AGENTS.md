@@ -45,6 +45,7 @@ A folder appears when it has something in it; the layout says where things go wh
 - **Specs are short and current.** A change to a spec replaces text; the reasoning goes in a decision record in `docs/decisions/`.
 - **`ROADMAP.md` lists open work only.** Done work leaves it; the pull request is the record.
 - **Carried-over files.** A file brought from the archived repository (`lifelike-and-believable/rules-for-robots`) arrives in a commit whose message names its source path and commit there.
+- **Independent of the archive.** The archived repository is a reference for the people and agents building this one, and nothing here depends on it: no README, spec, decision record, or plugin file links to it or needs it to be read. What a page would point at there is brought here first.
 - **CI.** This repository is the source of the CI scripts in `.github/scripts/` and of `ci.yml` and `release.yml`. Each domain repository keeps an identical copy ([ADR 0001](docs/decisions/0001-repository-ci.md)): change them here first, then copy the change to each domain repository in its own pull request.
 - **Ownership.** `.github/CODEOWNERS` has one line per plugin folder; add the line in the pull request that adds the plugin.
 
